@@ -1,0 +1,25 @@
+:root {
+  --background: var(--neutral-50);
+  --foreground: var(--neutral-900);
+  --card-bg: #ffffff;
+  --card-border: var(--neutral-200);
+  --text-primary: var(--neutral-900);
+  --text-secondary: var(--neutral-500);
+  --primary: var(--primary-600);
+  --primary-hover: var(--primary-700);
+  --input-bg: #ffffff;
+  --input-border: var(--neutral-300);
+}
+
+[data-theme='dark'] {
+  --background: var(--neutral-950);
+  --foreground: var(--neutral-50);
+  --card-bg: var(--neutral-900);
+  --card-border: var(--neutral-800);
+  --text-primary: var(--neutral-50);
+  --text-secondary: var(--neutral-400);
+  --primary: var(--primary-500);
+  --primary-hover: var(--primary-600);
+  --input-bg: var(--neutral-800);
+  --input-border: var(--neutral-700);
+}
