@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { createTopicInputSchema } from '../schemas/topicSchema';
 import type { Topic } from '../schemas/topicSchema';
-import { createTopic, filterTopics, sortTopics } from './topicOperations';
+import { createTopic, filterTopics, sortTopics, updateTopicRating } from './topicOperations';
 
 const olderTopic: Topic = {
   id: '550e8400-e29b-41d4-a716-446655440001',
@@ -30,8 +31,39 @@ describe('topicOperations', () => {
 
     expect(topic.title).toBe('Test');
     expect(topic.description).toBe('Details');
+    expect(topic.rating).toBeUndefined();
     expect(topic.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
     expect(() => new Date(topic.createdAt)).not.toThrow();
+  });
+
+  it('creates a topic with an optional rating', () => {
+    const topic = createTopic({ title: 'Test', description: '', rating: 4 });
+
+    expect(topic.rating).toBe(4);
+  });
+
+  it('sets a topic rating', () => {
+    expect(updateTopicRating(olderTopic, 3)).toEqual({ ...olderTopic, rating: 3 });
+  });
+
+  it('clears a topic rating', () => {
+    const ratedTopic = { ...olderTopic, rating: 3 as const };
+    expect(updateTopicRating(ratedTopic, undefined)).toEqual(olderTopic);
+  });
+
+  it('accepts valid ratings in the input schema', () => {
+    expect(
+      createTopicInputSchema.safeParse({ title: 'Test', description: '', rating: 5 }).success
+    ).toBe(true);
+  });
+
+  it('rejects invalid ratings in the input schema', () => {
+    expect(
+      createTopicInputSchema.safeParse({ title: 'Test', description: '', rating: 6 }).success
+    ).toBe(false);
+    expect(
+      createTopicInputSchema.safeParse({ title: 'Test', description: '', rating: 0 }).success
+    ).toBe(false);
   });
 
   it('returns all topics when the filter query is empty or whitespace', () => {

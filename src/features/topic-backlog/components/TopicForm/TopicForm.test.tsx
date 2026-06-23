@@ -39,6 +39,36 @@ describe('TopicForm', () => {
     expect(screen.getByLabelText('Title')).toHaveValue('');
   });
 
+  it('creates a topic with a rating', async () => {
+    const user = userEvent.setup();
+    renderTopicForm();
+
+    await user.type(screen.getByLabelText('Title'), 'Priority topic');
+    await user.click(screen.getByRole('button', { name: '5 stars' }));
+    await user.click(screen.getByRole('button', { name: 'Add topic' }));
+
+    await waitFor(() => {
+      expect(loadTopics().topics).toHaveLength(1);
+    });
+    expect(loadTopics().topics[0]).toMatchObject({
+      title: 'Priority topic',
+      rating: 5,
+    });
+  });
+
+  it('creates an unrated topic when no stars are selected', async () => {
+    const user = userEvent.setup();
+    renderTopicForm();
+
+    await user.type(screen.getByLabelText('Title'), 'Unrated topic');
+    await user.click(screen.getByRole('button', { name: 'Add topic' }));
+
+    await waitFor(() => {
+      expect(loadTopics().topics).toHaveLength(1);
+    });
+    expect(loadTopics().topics[0].rating).toBeUndefined();
+  });
+
   it('rejects an empty title', async () => {
     const user = userEvent.setup();
     renderTopicForm();

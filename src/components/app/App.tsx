@@ -9,7 +9,7 @@ import { filterTopics } from '../../features/topic-backlog/utils/topicOperations
 import styles from './App.module.css';
 
 function TopicBacklog() {
-  const { topics, deleteTopic, sortOrder, setSortOrder } = useTopics();
+  const { topics, deleteTopic, updateTopicRating, sortOrder, setSortOrder } = useTopics();
   const [filterQuery, setFilterQuery] = useState('');
   const filteredTopics = filterTopics(topics, filterQuery);
 
@@ -27,6 +27,7 @@ function TopicBacklog() {
           topics={filteredTopics}
           totalTopicCount={topics.length}
           onDelete={deleteTopic}
+          onUpdateRating={updateTopicRating}
           sortOrder={sortOrder}
           onSortOrderChange={setSortOrder}
         />

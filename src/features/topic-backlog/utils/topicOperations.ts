@@ -10,12 +10,31 @@ export function sortTopics(topics: Topic[], order: TopicSortOrder = 'newest'): T
 }
 
 export function createTopic(input: CreateTopicInput): Topic {
-  return {
+  const topic: Topic = {
     id: crypto.randomUUID(),
     title: input.title,
     description: input.description,
     createdAt: new Date().toISOString(),
   };
+
+  if (input.rating !== undefined) {
+    topic.rating = input.rating;
+  }
+
+  return topic;
+}
+
+export function updateTopicRating(topic: Topic, rating: number | undefined): Topic {
+  if (rating === undefined) {
+    return {
+      id: topic.id,
+      title: topic.title,
+      description: topic.description,
+      createdAt: topic.createdAt,
+    };
+  }
+
+  return { ...topic, rating };
 }
 
 export function filterTopics(topics: Topic[], query: string): Topic[] {

@@ -1,9 +1,11 @@
+import { StarRating } from '../StarRating/StarRating';
 import type { Topic } from '../../schemas/topicSchema';
 import styles from './TopicCard.module.css';
 
 export interface TopicCardProps {
   topic: Topic;
   onDelete: (id: string) => void;
+  onUpdateRating: (id: string, rating: number | undefined) => void;
 }
 
 function formatCreatedAt(isoDate: string): string {
@@ -13,7 +15,7 @@ function formatCreatedAt(isoDate: string): string {
   }).format(new Date(isoDate));
 }
 
-export function TopicCard({ topic, onDelete }: TopicCardProps) {
+export function TopicCard({ topic, onDelete, onUpdateRating }: TopicCardProps) {
   const handleDelete = () => {
     if (window.confirm(`Delete "${topic.title}"?`)) {
       onDelete(topic.id);
@@ -25,9 +27,16 @@ export function TopicCard({ topic, onDelete }: TopicCardProps) {
       <div className={styles.header}>
         <div className={styles.titleGroup}>
           <h2 className={styles.title}>{topic.title}</h2>
-          <time className={styles.createdAt} dateTime={topic.createdAt}>
-            {formatCreatedAt(topic.createdAt)}
-          </time>
+          <div className={styles.meta}>
+            <StarRating
+              value={topic.rating}
+              onChange={(rating) => onUpdateRating(topic.id, rating)}
+              label="Topic rating"
+            />
+            <time className={styles.createdAt} dateTime={topic.createdAt}>
+              {formatCreatedAt(topic.createdAt)}
+            </time>
+          </div>
         </div>
         <button type="button" className={styles.delete} onClick={handleDelete}>
           Delete

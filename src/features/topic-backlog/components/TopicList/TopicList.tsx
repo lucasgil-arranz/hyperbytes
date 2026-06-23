@@ -7,6 +7,7 @@ export interface TopicListProps {
   topics: Topic[];
   totalTopicCount: number;
   onDelete: (id: string) => void;
+  onUpdateRating: (id: string, rating: number | undefined) => void;
   sortOrder: TopicSortOrder;
   onSortOrderChange: (order: TopicSortOrder) => void;
 }
@@ -15,6 +16,7 @@ export function TopicList({
   topics,
   totalTopicCount,
   onDelete,
+  onUpdateRating,
   sortOrder,
   onSortOrderChange,
 }: TopicListProps) {
@@ -55,7 +57,7 @@ export function TopicList({
       <ul className={styles.list}>
         {topics.map((topic) => (
           <li key={topic.id}>
-            <TopicCard topic={topic} onDelete={onDelete} />
+            <TopicCard topic={topic} onDelete={onDelete} onUpdateRating={onUpdateRating} />
           </li>
         ))}
       </ul>

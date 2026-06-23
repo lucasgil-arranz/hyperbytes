@@ -19,9 +19,31 @@ describe('topicStorage', () => {
     expect(loadTopics()).toEqual({ topics: [], hadCorruptData: false });
   });
 
-  it('saves and loads topics', () => {
+  it('saves and loads topics as version 2', () => {
     saveTopics([sampleTopic]);
     expect(loadTopics()).toEqual({ topics: [sampleTopic], hadCorruptData: false });
+
+    const stored = JSON.parse(localStorage.getItem('hyperbytes:topics')!);
+    expect(stored.version).toBe(2);
+  });
+
+  it('persists rated topics', () => {
+    const ratedTopic = { ...sampleTopic, rating: 4 as const };
+    saveTopics([ratedTopic]);
+    expect(loadTopics()).toEqual({ topics: [ratedTopic], hadCorruptData: false });
+  });
+
+  it('migrates version 1 storage to version 2 on load', () => {
+    localStorage.setItem(
+      'hyperbytes:topics',
+      JSON.stringify({ version: 1, topics: [sampleTopic] })
+    );
+
+    expect(loadTopics()).toEqual({ topics: [sampleTopic], hadCorruptData: false });
+
+    const stored = JSON.parse(localStorage.getItem('hyperbytes:topics')!);
+    expect(stored.version).toBe(2);
+    expect(stored.topics).toEqual([sampleTopic]);
   });
 
   it('flags corrupt JSON', () => {
@@ -32,7 +54,7 @@ describe('topicStorage', () => {
   it('flags invalid schema data', () => {
     localStorage.setItem(
       'hyperbytes:topics',
-      JSON.stringify({ version: 1, topics: [{ id: 'bad', title: '' }] })
+      JSON.stringify({ version: 2, topics: [{ id: 'bad', title: '' }] })
     );
     expect(loadTopics()).toEqual({ topics: [], hadCorruptData: true });
   });

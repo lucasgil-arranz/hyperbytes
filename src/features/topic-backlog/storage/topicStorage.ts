@@ -1,4 +1,4 @@
-import { topicStorageSchema, type Topic } from '../schemas/topicSchema';
+import { topicStorageSchema, topicStorageSchemaV1, type Topic } from '../schemas/topicSchema';
 
 const STORAGE_KEY = 'hyperbytes:topics';
 
@@ -22,16 +22,30 @@ export function loadTopics(): LoadTopicsResult {
     }
 
     const parsed: unknown = JSON.parse(raw);
-    const result = topicStorageSchema.safeParse(parsed);
+    const v2Result = topicStorageSchema.safeParse(parsed);
 
-    if (!result.success) {
-      if (import.meta.env.DEV) {
-        console.warn('Invalid topic storage data, resetting to empty list', result.error);
-      }
-      return { topics: [], hadCorruptData: true };
+    if (v2Result.success) {
+      return { topics: v2Result.data.topics, hadCorruptData: false };
     }
 
-    return { topics: result.data.topics, hadCorruptData: false };
+    const v1Result = topicStorageSchemaV1.safeParse(parsed);
+
+    if (v1Result.success) {
+      const topics = v1Result.data.topics;
+
+      try {
+        saveTopics(topics);
+      } catch {
+        // Return migrated topics even if re-save fails (e.g. quota).
+      }
+
+      return { topics, hadCorruptData: false };
+    }
+
+    if (import.meta.env.DEV) {
+      console.warn('Invalid topic storage data, resetting to empty list');
+    }
+    return { topics: [], hadCorruptData: true };
   } catch {
     if (import.meta.env.DEV) {
       console.warn('Failed to parse topic storage data, resetting to empty list');
@@ -41,7 +55,7 @@ export function loadTopics(): LoadTopicsResult {
 }
 
 export function saveTopics(topics: Topic[]): void {
-  const payload = topicStorageSchema.parse({ version: 1, topics });
+  const payload = topicStorageSchema.parse({ version: 2, topics });
 
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
