@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CreateTopicInput, Topic } from '../schemas/topicSchema';
 import { loadTopics, saveTopics, TopicStorageError } from '../storage/topicStorage';
-import { createTopic, sortTopics, type TopicSortOrder } from '../utils/topicOperations';
+import {
+  createTopic,
+  sortTopics,
+  updateTopicRating as applyTopicRating,
+  type TopicSortOrder,
+} from '../utils/topicOperations';
 import { TopicContext } from './TopicContext';
 
 const CORRUPT_DATA_WARNING =
@@ -65,6 +70,19 @@ export function TopicProvider({ children }: TopicProviderProps) {
     [persistTopics]
   );
 
+  const updateTopicRating = useCallback(
+    (id: string, rating: number | undefined) => {
+      const next = topicsRef.current.map((topic) =>
+        topic.id === id ? applyTopicRating(topic, rating) : topic
+      );
+      if (persistTopics(next)) {
+        topicsRef.current = next;
+        setTopics(next);
+      }
+    },
+    [persistTopics]
+  );
+
   const clearStorageWarning = useCallback(() => {
     setStorageWarning(null);
   }, []);
@@ -81,6 +99,7 @@ export function TopicProvider({ children }: TopicProviderProps) {
         setSortOrder,
         addTopic,
         deleteTopic,
+        updateTopicRating,
         storageWarning,
         storageError,
         clearStorageWarning,

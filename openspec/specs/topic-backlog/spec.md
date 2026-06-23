@@ -2,18 +2,18 @@
 
 ## Purpose
 
-Manage a client-side backlog of developer meeting discussion topics. Users can view, create, and delete topics (title, description, creation timestamp), filter the backlog by text, sort the backlog by creation date, with data persisted in browser local storage, validation on read, and user-facing alerts for storage failures.
+Manage a client-side backlog of developer meeting discussion topics. Users can view, create, and delete topics (title, description, creation timestamp, optional star rating), filter the backlog by text, sort the backlog by creation date, with data persisted in browser local storage, validation on read, and user-facing alerts for storage failures.
 
 ## Requirements
 
 ### Requirement: View topic backlog
 
-The system SHALL display stored discussion topics in a list view. When no text filter is active, every stored topic SHALL be shown. When a text filter is active, only topics matching the filter SHALL be shown (per the topic-filter capability). Each visible topic SHALL show its title, description, and creation timestamp. Visible topics SHALL default to newest-first order by creation time. When no topics exist at all, the system SHALL display an empty-state message prompting the user to create a topic. When topics exist but none match the active filter, the system SHALL display a distinct empty-state message indicating no topics match the filter. The layout SHALL be responsive and usable on mobile viewports.
+The system SHALL display stored discussion topics in a list view. When no text filter is active, every stored topic SHALL be shown. When a text filter is active, only topics matching the filter SHALL be shown (per the topic-filter capability). Each visible topic SHALL show its title, description, creation timestamp, and star rating (per the topic-rating capability). Visible topics SHALL default to newest-first order by creation time. When no topics exist at all, the system SHALL display an empty-state message prompting the user to create a topic. When topics exist but none match the active filter, the system SHALL display a distinct empty-state message indicating no topics match the filter. The layout SHALL be responsive and usable on mobile viewports.
 
 #### Scenario: Topics exist
 
 - **WHEN** the user opens the application and one or more topics are stored locally with no active filter
-- **THEN** the system displays every topic with its title, description, and formatted creation timestamp
+- **THEN** the system displays every topic with its title, description, formatted creation timestamp, and star rating
 
 #### Scenario: Topics default to newest first
 
@@ -56,7 +56,7 @@ The system SHALL allow the user to sort the topic backlog by creation date. A so
 
 ### Requirement: Create topic
 
-The system SHALL allow the user to create a new discussion topic via a form with a title and an optional description. The title MUST be non-empty after trimming whitespace and MUST NOT exceed 200 characters. The description MUST NOT exceed 2000 characters after trimming. Upon successful creation, the new topic SHALL appear in the backlog without requiring a page reload and the form SHALL reset.
+The system SHALL allow the user to create a new discussion topic via a form with a title, an optional description, and an optional star rating (per the topic-rating capability). The title MUST be non-empty after trimming whitespace and MUST NOT exceed 200 characters. The description MUST NOT exceed 2000 characters after trimming. Upon successful creation, the new topic SHALL appear in the backlog without requiring a page reload and the form SHALL reset.
 
 #### Scenario: Create topic with title and description
 
@@ -94,22 +94,27 @@ The system SHALL allow the user to delete any topic from the backlog. Deletion M
 
 ### Requirement: Local persistence
 
-The system SHALL persist all topics in browser local storage so that topic data remains available after refreshing the page or closing and reopening the application. Each topic SHALL be stored with a unique identifier, title, description, and creation timestamp. Stored data SHALL be validated on read.
+The system SHALL persist all topics in browser local storage so that topic data remains available after refreshing the page or closing and reopening the application. Each topic SHALL be stored with a unique identifier, title, description, creation timestamp, and optional star rating. Stored data SHALL be validated on read. Existing stored topics without a rating field SHALL be migrated to unrated topics without data loss.
 
 #### Scenario: Data survives refresh
 
 - **WHEN** the user creates one or more topics and then refreshes the page
-- **THEN** all previously created topics are displayed with their original title, description, and creation timestamp
+- **THEN** all previously created topics are displayed with their original title, description, creation timestamp, and rating
 
 #### Scenario: Data survives reopen
 
 - **WHEN** the user creates topics, closes the browser tab, and later reopens the application
-- **THEN** all previously created topics are still available
+- **THEN** all previously created topics are still available with their ratings
 
 #### Scenario: Corrupt stored data
 
 - **WHEN** the application loads and stored topic data is missing or invalid
 - **THEN** the system displays an empty backlog without crashing and shows a dismissible warning that saved topics could not be loaded
+
+#### Scenario: Legacy topics without rating migrate
+
+- **WHEN** the application loads stored topics from a previous schema version that lacks a rating field
+- **THEN** those topics are displayed as unrated and remain available with their original title, description, and creation timestamp
 
 ### Requirement: Storage error handling
 

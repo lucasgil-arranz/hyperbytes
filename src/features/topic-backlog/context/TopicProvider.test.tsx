@@ -22,12 +22,13 @@ const newerTopic: Topic = {
 };
 
 function TopicBacklogView() {
-  const { topics, deleteTopic, sortOrder, setSortOrder } = useTopics();
+  const { topics, deleteTopic, updateTopicRating, sortOrder, setSortOrder } = useTopics();
   return (
     <TopicList
       topics={topics}
       totalTopicCount={topics.length}
       onDelete={deleteTopic}
+      onUpdateRating={updateTopicRating}
       sortOrder={sortOrder}
       onSortOrderChange={setSortOrder}
     />
@@ -99,5 +100,49 @@ describe('TopicProvider', () => {
 
     const titles = screen.getAllByRole('heading', { level: 2 }).map((node) => node.textContent);
     expect(titles).toEqual(['Older topic', 'Newer topic']);
+  });
+
+  it('updates a topic rating and persists it', async () => {
+    saveTopics([olderTopic]);
+    const user = userEvent.setup();
+
+    render(
+      <TopicProvider>
+        <TopicBacklogView />
+      </TopicProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Older topic')).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: '4 stars' }));
+
+    await waitFor(() => {
+      expect(loadTopics().topics[0].rating).toBe(4);
+    });
+  });
+
+  it('does not update rating when persistence fails', async () => {
+    saveTopics([olderTopic]);
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Quota exceeded', 'QuotaExceededError');
+    });
+
+    const user = userEvent.setup();
+
+    render(
+      <TopicProvider>
+        <TopicBacklogView />
+      </TopicProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Older topic')).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('button', { name: '4 stars' }));
+
+    expect(loadTopics().topics[0].rating).toBeUndefined();
   });
 });

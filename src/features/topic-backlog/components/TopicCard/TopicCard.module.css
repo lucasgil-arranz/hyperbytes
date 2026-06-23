@@ -29,6 +29,13 @@
   word-break: break-word;
 }
 
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
 .createdAt {
   font-size: var(--font-size-xs);
   color: var(--text-secondary);

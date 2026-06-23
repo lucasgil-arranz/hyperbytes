@@ -1,0 +1,31 @@
+.root {
+  display: inline-flex;
+  gap: var(--spacing-1);
+}
+
+.star {
+  padding: var(--spacing-1);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.star[data-filled='true'] {
+  color: var(--primary);
+}
+
+.star:hover {
+  color: var(--primary);
+}
+
+.star:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}

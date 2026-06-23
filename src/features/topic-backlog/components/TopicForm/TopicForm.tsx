@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
+import { StarRating } from '../StarRating/StarRating';
 import { createTopicInputSchema, type CreateTopicInput } from '../../schemas/topicSchema';
 import { useTopics } from '../../hooks/useTopics';
 import styles from './TopicForm.module.css';
@@ -8,6 +9,7 @@ export function TopicForm() {
   const { addTopic } = useTopics();
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
@@ -16,6 +18,7 @@ export function TopicForm() {
     defaultValues: {
       title: '',
       description: '',
+      rating: undefined,
     },
   });
 
@@ -53,6 +56,19 @@ export function TopicForm() {
           {...register('description')}
         />
         {errors.description && <span className={styles.error}>{errors.description.message}</span>}
+      </div>
+
+      <div className={styles.field}>
+        <span className={styles.label} id="topic-rating-label">
+          Rating
+        </span>
+        <Controller
+          name="rating"
+          control={control}
+          render={({ field }) => (
+            <StarRating value={field.value} onChange={field.onChange} label="Topic rating" />
+          )}
+        />
       </div>
 
       <button type="submit" className={styles.submit}>

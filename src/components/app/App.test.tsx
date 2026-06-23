@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
@@ -70,5 +70,38 @@ describe('App', () => {
 
     expect(screen.getByText('No topics match your filter')).toBeInTheDocument();
     expect(screen.queryByText('API design')).not.toBeInTheDocument();
+  });
+
+  it('creates a topic with a star rating', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.type(screen.getByLabelText('Title'), 'High priority');
+    await user.click(screen.getByRole('button', { name: '5 stars' }));
+    await user.click(screen.getByRole('button', { name: 'Add topic' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('High priority')).toBeInTheDocument();
+    });
+    expect(screen.getAllByText('★')).toHaveLength(5);
+  });
+
+  it('updates a topic rating inline', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.type(screen.getByLabelText('Title'), 'Discuss roadmap');
+    await user.click(screen.getByRole('button', { name: 'Add topic' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Discuss roadmap')).toBeInTheDocument();
+    });
+
+    const cardRating = screen.getAllByRole('group', { name: 'Topic rating' })[1];
+    await user.click(within(cardRating).getByRole('button', { name: '3 stars' }));
+
+    await waitFor(() => {
+      expect(screen.getAllByText('★')).toHaveLength(3);
+    });
   });
 });

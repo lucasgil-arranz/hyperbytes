@@ -29,6 +29,7 @@ describe('TopicList', () => {
         topics={[]}
         totalTopicCount={0}
         onDelete={vi.fn()}
+        onUpdateRating={vi.fn()}
         sortOrder="newest"
         onSortOrderChange={vi.fn()}
       />
@@ -46,6 +47,7 @@ describe('TopicList', () => {
         topics={[]}
         totalTopicCount={2}
         onDelete={vi.fn()}
+        onUpdateRating={vi.fn()}
         sortOrder="newest"
         onSortOrderChange={vi.fn()}
       />
@@ -63,6 +65,7 @@ describe('TopicList', () => {
         topics={[newerTopic]}
         totalTopicCount={1}
         onDelete={vi.fn()}
+        onUpdateRating={vi.fn()}
         sortOrder="newest"
         onSortOrderChange={vi.fn()}
       />
@@ -82,6 +85,7 @@ describe('TopicList', () => {
         topics={[olderTopic, newerTopic]}
         totalTopicCount={2}
         onDelete={onDelete}
+        onUpdateRating={vi.fn()}
         sortOrder="oldest"
         onSortOrderChange={vi.fn()}
       />
@@ -97,6 +101,7 @@ describe('TopicList', () => {
         topics={[newerTopic]}
         totalTopicCount={1}
         onDelete={vi.fn()}
+        onUpdateRating={vi.fn()}
         sortOrder="newest"
         onSortOrderChange={vi.fn()}
       />
@@ -115,6 +120,7 @@ describe('TopicList', () => {
         topics={[newerTopic]}
         totalTopicCount={1}
         onDelete={vi.fn()}
+        onUpdateRating={vi.fn()}
         sortOrder="newest"
         onSortOrderChange={onSortOrderChange}
       />
@@ -131,6 +137,7 @@ describe('TopicList', () => {
         topics={[]}
         totalTopicCount={0}
         onDelete={vi.fn()}
+        onUpdateRating={vi.fn()}
         sortOrder="newest"
         onSortOrderChange={vi.fn()}
       />

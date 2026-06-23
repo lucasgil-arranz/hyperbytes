@@ -8,6 +8,7 @@ export interface TopicContextValue {
   setSortOrder: (order: TopicSortOrder) => void;
   addTopic: (input: CreateTopicInput) => void;
   deleteTopic: (id: string) => void;
+  updateTopicRating: (id: string, rating: number | undefined) => void;
   storageWarning: string | null;
   storageError: string | null;
   clearStorageWarning: () => void;
