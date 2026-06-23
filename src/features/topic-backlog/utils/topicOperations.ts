@@ -14,3 +14,16 @@ export function createTopic(input: CreateTopicInput): Topic {
     createdAt: new Date().toISOString(),
   };
 }
+
+export function filterTopics(topics: Topic[], query: string): Topic[] {
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) {
+    return topics;
+  }
+
+  return topics.filter(
+    (topic) =>
+      topic.title.toLowerCase().includes(normalized) ||
+      topic.description.toLowerCase().includes(normalized)
+  );
+}

@@ -23,7 +23,7 @@ const newerTopic: Topic = {
 
 function TopicBacklogView() {
   const { topics, deleteTopic } = useTopics();
-  return <TopicList topics={topics} onDelete={deleteTopic} />;
+  return <TopicList topics={topics} totalTopicCount={topics.length} onDelete={deleteTopic} />;
 }
 
 describe('TopicProvider', () => {
