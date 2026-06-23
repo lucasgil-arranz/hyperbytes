@@ -1,12 +1,17 @@
+import { useState } from 'react';
 import { TopicForm } from '../../features/topic-backlog/components/TopicForm/TopicForm';
+import { TopicFilter } from '../../features/topic-backlog/components/TopicFilter/TopicFilter';
 import { StorageAlerts } from '../../features/topic-backlog/components/StorageAlerts/StorageAlerts';
 import { TopicList } from '../../features/topic-backlog/components/TopicList/TopicList';
 import { TopicProvider } from '../../features/topic-backlog/context/TopicProvider';
 import { useTopics } from '../../features/topic-backlog/hooks/useTopics';
+import { filterTopics } from '../../features/topic-backlog/utils/topicOperations';
 import styles from './App.module.css';
 
 function TopicBacklog() {
   const { topics, deleteTopic } = useTopics();
+  const [filterQuery, setFilterQuery] = useState('');
+  const filteredTopics = filterTopics(topics, filterQuery);
 
   return (
     <div className={styles.app}>
@@ -17,7 +22,8 @@ function TopicBacklog() {
         </header>
         <StorageAlerts />
         <TopicForm />
-        <TopicList topics={topics} onDelete={deleteTopic} />
+        {topics.length > 0 && <TopicFilter value={filterQuery} onChange={setFilterQuery} />}
+        <TopicList topics={filteredTopics} totalTopicCount={topics.length} onDelete={deleteTopic} />
       </main>
     </div>
   );
