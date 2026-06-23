@@ -1,0 +1,97 @@
+# topic-backlog
+
+## Purpose
+
+Manage a client-side backlog of developer meeting discussion topics. Users can view, create, and delete topics (title, description, creation timestamp) with data persisted in browser local storage, validation on read, and user-facing alerts for storage failures.
+
+## Requirements
+
+### Requirement: View topic backlog
+
+The system SHALL display all stored discussion topics in a list view. Each topic SHALL show its title, description, and creation timestamp. Topics SHALL be ordered newest first by creation time. When no topics exist, the system SHALL display an empty-state message prompting the user to create a topic. The layout SHALL be responsive and usable on mobile viewports.
+
+#### Scenario: Topics exist
+
+- **WHEN** the user opens the application and one or more topics are stored locally
+- **THEN** the system displays every topic with its title, description, and formatted creation timestamp
+
+#### Scenario: Topics are ordered by creation time
+
+- **WHEN** the user views the topic backlog with multiple topics
+- **THEN** topics with a more recent creation timestamp appear above older topics
+
+#### Scenario: No topics exist
+
+- **WHEN** the user opens the application and no topics are stored locally
+- **THEN** the system displays an empty-state message instead of a topic list
+
+### Requirement: Create topic
+
+The system SHALL allow the user to create a new discussion topic via a form with a title and an optional description. The title MUST be non-empty after trimming whitespace and MUST NOT exceed 200 characters. The description MUST NOT exceed 2000 characters after trimming. Upon successful creation, the new topic SHALL appear in the backlog without requiring a page reload and the form SHALL reset.
+
+#### Scenario: Create topic with title and description
+
+- **WHEN** the user enters a non-empty title and a description and submits the create form
+- **THEN** a new topic with that title and description is added to the backlog and persisted locally
+
+#### Scenario: Create topic with title only
+
+- **WHEN** the user enters a non-empty title, leaves the description empty, and submits the create form
+- **THEN** a new topic with that title and an empty description is added to the backlog and persisted locally
+
+#### Scenario: Reject empty title
+
+- **WHEN** the user submits the create form with a blank or whitespace-only title
+- **THEN** the system does not create a topic and displays a field-level validation message indicating that a title is required
+
+#### Scenario: Reject title over max length
+
+- **WHEN** the user enters a title longer than 200 characters and submits the create form
+- **THEN** the system does not create a topic and displays a field-level validation message
+
+### Requirement: Delete topic
+
+The system SHALL allow the user to delete any topic from the backlog. Deletion MUST require explicit user confirmation. Upon deletion, the topic SHALL be removed from the list and from local persistence immediately.
+
+#### Scenario: Delete a topic
+
+- **WHEN** the user confirms deletion of a topic
+- **THEN** that topic is removed from the displayed backlog and is no longer present after a page refresh
+
+#### Scenario: Cancel deletion
+
+- **WHEN** the user declines deletion of a topic
+- **THEN** the topic remains in the backlog and in local persistence
+
+### Requirement: Local persistence
+
+The system SHALL persist all topics in browser local storage so that topic data remains available after refreshing the page or closing and reopening the application. Each topic SHALL be stored with a unique identifier, title, description, and creation timestamp. Stored data SHALL be validated on read.
+
+#### Scenario: Data survives refresh
+
+- **WHEN** the user creates one or more topics and then refreshes the page
+- **THEN** all previously created topics are displayed with their original title, description, and creation timestamp
+
+#### Scenario: Data survives reopen
+
+- **WHEN** the user creates topics, closes the browser tab, and later reopens the application
+- **THEN** all previously created topics are still available
+
+#### Scenario: Corrupt stored data
+
+- **WHEN** the application loads and stored topic data is missing or invalid
+- **THEN** the system displays an empty backlog without crashing and shows a dismissible warning that saved topics could not be loaded
+
+### Requirement: Storage error handling
+
+The system SHALL handle storage failures gracefully and inform the user when an operation cannot be persisted.
+
+#### Scenario: Storage quota exceeded
+
+- **WHEN** the user attempts to create or delete a topic and the browser storage quota is exceeded
+- **THEN** the system does not apply the change to local persistence and displays a dismissible error message explaining that storage is full
+
+#### Scenario: Dismiss storage alert
+
+- **WHEN** the user dismisses a storage warning or error banner
+- **THEN** that banner is hidden until a new storage event occurs
