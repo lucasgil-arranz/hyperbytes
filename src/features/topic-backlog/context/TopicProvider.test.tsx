@@ -26,6 +26,7 @@ function TopicBacklogView() {
   return (
     <TopicList
       topics={topics}
+      totalTopicCount={topics.length}
       onDelete={deleteTopic}
       sortOrder={sortOrder}
       onSortOrderChange={setSortOrder}

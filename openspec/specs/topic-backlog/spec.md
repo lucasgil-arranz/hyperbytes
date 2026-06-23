@@ -2,28 +2,33 @@
 
 ## Purpose
 
-Manage a client-side backlog of developer meeting discussion topics. Users can view, create, and delete topics (title, description, creation timestamp), sort the backlog by creation date, with data persisted in browser local storage, validation on read, and user-facing alerts for storage failures.
+Manage a client-side backlog of developer meeting discussion topics. Users can view, create, and delete topics (title, description, creation timestamp), filter the backlog by text, sort the backlog by creation date, with data persisted in browser local storage, validation on read, and user-facing alerts for storage failures.
 
 ## Requirements
 
 ### Requirement: View topic backlog
 
-The system SHALL display all stored discussion topics in a list view. Each topic SHALL show its title, description, and creation timestamp. Topics SHALL default to newest-first order by creation time. When no topics exist, the system SHALL display an empty-state message prompting the user to create a topic. The layout SHALL be responsive and usable on mobile viewports.
+The system SHALL display stored discussion topics in a list view. When no text filter is active, every stored topic SHALL be shown. When a text filter is active, only topics matching the filter SHALL be shown (per the topic-filter capability). Each visible topic SHALL show its title, description, and creation timestamp. Visible topics SHALL default to newest-first order by creation time. When no topics exist at all, the system SHALL display an empty-state message prompting the user to create a topic. When topics exist but none match the active filter, the system SHALL display a distinct empty-state message indicating no topics match the filter. The layout SHALL be responsive and usable on mobile viewports.
 
 #### Scenario: Topics exist
 
-- **WHEN** the user opens the application and one or more topics are stored locally
+- **WHEN** the user opens the application and one or more topics are stored locally with no active filter
 - **THEN** the system displays every topic with its title, description, and formatted creation timestamp
 
 #### Scenario: Topics default to newest first
 
-- **WHEN** the user views the topic backlog with multiple topics
+- **WHEN** the user views the topic backlog with multiple visible topics
 - **THEN** topics with a more recent creation timestamp appear above older topics
 
 #### Scenario: No topics exist
 
 - **WHEN** the user opens the application and no topics are stored locally
-- **THEN** the system displays an empty-state message instead of a topic list
+- **THEN** the system displays an empty-state message prompting the user to create a topic instead of a topic list
+
+#### Scenario: No topics match filter
+
+- **WHEN** the user applies a filter and at least one topic is stored but none match the filter text
+- **THEN** the system displays a message indicating no topics match the filter rather than the global empty-state message
 
 ### Requirement: Sort topic backlog by date
 
