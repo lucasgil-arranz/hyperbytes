@@ -1,0 +1,67 @@
+---
+description: React component structure, state, and composition patterns
+globs: "**/*.{tsx,ts}"
+alwaysApply: false
+---
+
+# React Architecture
+
+## Shared State
+
+Use React Context for shared application state. Do not introduce Redux, Zustand, Jotai, or other state libraries unless explicitly requested.
+
+```tsx
+// ✅ GOOD — context colocated with the feature
+export function TopicProvider({ children }: { children: React.ReactNode }) {
+  const [topics, setTopics] = useState<Topic[]>([]);
+  return (
+    <TopicContext.Provider value={{ topics, setTopics }}>
+      {children}
+    </TopicContext.Provider>
+  );
+}
+```
+
+## Component Directories
+
+Each component lives in its own directory with the component, styles, tests, and related files:
+
+```
+src/components/app/
+  App.tsx
+  App.module.css
+  App.test.tsx
+```
+
+Keep components small, reusable, and focused on a single responsibility.
+
+## Feature Organization
+
+Group related components, hooks, and utilities by feature when it improves maintainability:
+
+```
+src/features/topic-backlog/
+  components/
+  hooks/
+  context/
+  utils/
+```
+
+## Separation of Concerns
+
+Keep business logic outside presentation components. Extract hooks and utilities; compose small components instead of building monolithic ones.
+
+```tsx
+// ❌ BAD — data fetching and rendering in one component
+function TopicList() {
+  const [topics, setTopics] = useState([]);
+  useEffect(() => { fetch('/api/topics').then(...) }, []);
+  return <ul>{topics.map(...)}</ul>;
+}
+
+// ✅ GOOD — logic in a hook, UI in a focused component
+function TopicList() {
+  const { topics, isLoading } = useTopics();
+  return <TopicListView topics={topics} isLoading={isLoading} />;
+}
+```

@@ -1,0 +1,55 @@
+---
+description: React Hook Form and Zod for forms and validation
+globs: "**/*.{tsx,ts}"
+alwaysApply: false
+---
+
+# Forms and Validation
+
+Use React Hook Form for form state management and Zod for validation schemas.
+
+Do not use Formik, native uncontrolled forms with manual state, or ad-hoc validation logic.
+
+## Schema-First Validation
+
+Define schemas with Zod, then wire them through `@hookform/resolvers/zod`:
+
+```tsx
+import { z } from 'zod';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+
+const topicSchema = z.object({
+  title: z.string().min(1, 'Title is required'),
+  priority: z.enum(['low', 'medium', 'high']),
+});
+
+type TopicFormValues = z.infer<typeof topicSchema>;
+
+export function TopicForm() {
+  const { register, handleSubmit, formState: { errors } } = useForm<TopicFormValues>({
+    resolver: zodResolver(topicSchema),
+  });
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <input {...register('title')} />
+      {errors.title && <span>{errors.title.message}</span>}
+    </form>
+  );
+}
+```
+
+## Inferred Types
+
+Prefer TypeScript types inferred from Zod schemas (`z.infer<typeof schema>`) over manually duplicating types.
+
+```tsx
+// ❌ BAD — duplicated shape
+type TopicFormValues = { title: string; priority: 'low' | 'medium' | 'high' };
+
+// ✅ GOOD — single source of truth
+type TopicFormValues = z.infer<typeof topicSchema>;
+```
+
+Export schemas from a dedicated file (e.g. `topicSchema.ts`) when shared across components or API boundaries.

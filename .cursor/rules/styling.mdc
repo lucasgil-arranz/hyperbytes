@@ -1,0 +1,52 @@
+---
+description: CSS Modules and responsive styling conventions
+globs: "**/*.{tsx,css}"
+alwaysApply: false
+---
+
+# Styling
+
+## CSS Modules Only
+
+Use CSS Modules (`*.module.css`) for all component and layout styling.
+
+Do not use inline styles, Tailwind CSS, styled-components, or other utility-first CSS frameworks.
+
+```tsx
+// ✅ GOOD
+import styles from './Card.module.css';
+
+export function Card({ title }: { title: string }) {
+  return <div className={styles.card}>{title}</div>;
+}
+```
+
+```css
+/* Card.module.css */
+.card {
+  padding: var(--space-md);
+  border-radius: var(--radius-sm);
+}
+```
+
+Reuse design tokens from `src/tokens.css` and `src/theme.css` via CSS custom properties.
+
+## Responsive, Mobile-First UI
+
+Build responsive interfaces mobile-first by default. Start with base styles for small screens, then add breakpoints for larger viewports.
+
+```css
+/* ✅ GOOD — mobile-first */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-sm);
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-md);
+  }
+}
+```

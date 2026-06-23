@@ -1,0 +1,26 @@
+---
+description: Project-wide conventions and dependency discipline
+alwaysApply: true
+---
+
+# Project Conventions
+
+Follow existing project conventions before introducing new patterns or dependencies.
+
+## Before Adding Something New
+
+- Read surrounding code and match naming, file layout, import style, and abstractions.
+- Reuse existing components, hooks, contexts, and utilities.
+- Do not add libraries, architectural patterns, or dependencies without clear justification.
+
+## Approved Stack (unless explicitly requested otherwise)
+
+| Concern | Use |
+|---------|-----|
+| Shared state | React Context |
+| Styling | CSS Modules (`*.module.css`) |
+| Forms | React Hook Form |
+| Validation | Zod |
+| Build | Vite + TypeScript + React |
+
+When a requirement conflicts with these defaults, ask before diverging.
