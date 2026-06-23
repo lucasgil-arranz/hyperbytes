@@ -24,7 +24,9 @@ describe('TopicList', () => {
   });
 
   it('renders an empty state when there are no topics', () => {
-    render(<TopicList topics={[]} onDelete={vi.fn()} />);
+    render(
+      <TopicList topics={[]} onDelete={vi.fn()} sortOrder="newest" onSortOrderChange={vi.fn()} />
+    );
 
     expect(screen.getByText('No topics yet')).toBeInTheDocument();
     expect(
@@ -33,7 +35,14 @@ describe('TopicList', () => {
   });
 
   it('renders topics with creation timestamps', () => {
-    render(<TopicList topics={[newerTopic]} onDelete={vi.fn()} />);
+    render(
+      <TopicList
+        topics={[newerTopic]}
+        onDelete={vi.fn()}
+        sortOrder="newest"
+        onSortOrderChange={vi.fn()}
+      />
+    );
 
     expect(screen.getByText('Newer topic')).toBeInTheDocument();
     expect(screen.getByText('Second')).toBeInTheDocument();
@@ -44,9 +53,56 @@ describe('TopicList', () => {
     const user = userEvent.setup();
     const onDelete = vi.fn();
 
-    render(<TopicList topics={[olderTopic, newerTopic]} onDelete={onDelete} />);
+    render(
+      <TopicList
+        topics={[olderTopic, newerTopic]}
+        onDelete={onDelete}
+        sortOrder="oldest"
+        onSortOrderChange={vi.fn()}
+      />
+    );
     await user.click(screen.getAllByRole('button', { name: 'Delete' })[0]);
 
     expect(onDelete).toHaveBeenCalledWith(olderTopic.id);
+  });
+
+  it('renders a sort control when topics exist', () => {
+    render(
+      <TopicList
+        topics={[newerTopic]}
+        onDelete={vi.fn()}
+        sortOrder="newest"
+        onSortOrderChange={vi.fn()}
+      />
+    );
+
+    expect(screen.getByLabelText('Sort by date')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Sort by date' })).toHaveValue('newest');
+  });
+
+  it('calls onSortOrderChange when the sort option changes', async () => {
+    const user = userEvent.setup();
+    const onSortOrderChange = vi.fn();
+
+    render(
+      <TopicList
+        topics={[newerTopic]}
+        onDelete={vi.fn()}
+        sortOrder="newest"
+        onSortOrderChange={onSortOrderChange}
+      />
+    );
+
+    await user.selectOptions(screen.getByLabelText('Sort by date'), 'oldest');
+
+    expect(onSortOrderChange).toHaveBeenCalledWith('oldest');
+  });
+
+  it('does not render a sort control when there are no topics', () => {
+    render(
+      <TopicList topics={[]} onDelete={vi.fn()} sortOrder="newest" onSortOrderChange={vi.fn()} />
+    );
+
+    expect(screen.queryByLabelText('Sort by date')).not.toBeInTheDocument();
   });
 });

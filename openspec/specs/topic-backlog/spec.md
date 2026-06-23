@@ -2,20 +2,20 @@
 
 ## Purpose
 
-Manage a client-side backlog of developer meeting discussion topics. Users can view, create, and delete topics (title, description, creation timestamp) with data persisted in browser local storage, validation on read, and user-facing alerts for storage failures.
+Manage a client-side backlog of developer meeting discussion topics. Users can view, create, and delete topics (title, description, creation timestamp), sort the backlog by creation date, with data persisted in browser local storage, validation on read, and user-facing alerts for storage failures.
 
 ## Requirements
 
 ### Requirement: View topic backlog
 
-The system SHALL display all stored discussion topics in a list view. Each topic SHALL show its title, description, and creation timestamp. Topics SHALL be ordered newest first by creation time. When no topics exist, the system SHALL display an empty-state message prompting the user to create a topic. The layout SHALL be responsive and usable on mobile viewports.
+The system SHALL display all stored discussion topics in a list view. Each topic SHALL show its title, description, and creation timestamp. Topics SHALL default to newest-first order by creation time. When no topics exist, the system SHALL display an empty-state message prompting the user to create a topic. The layout SHALL be responsive and usable on mobile viewports.
 
 #### Scenario: Topics exist
 
 - **WHEN** the user opens the application and one or more topics are stored locally
 - **THEN** the system displays every topic with its title, description, and formatted creation timestamp
 
-#### Scenario: Topics are ordered by creation time
+#### Scenario: Topics default to newest first
 
 - **WHEN** the user views the topic backlog with multiple topics
 - **THEN** topics with a more recent creation timestamp appear above older topics
@@ -24,6 +24,30 @@ The system SHALL display all stored discussion topics in a list view. Each topic
 
 - **WHEN** the user opens the application and no topics are stored locally
 - **THEN** the system displays an empty-state message instead of a topic list
+
+### Requirement: Sort topic backlog by date
+
+The system SHALL allow the user to sort the topic backlog by creation date. A sort control SHALL be available when one or more topics are displayed. The sort control SHALL offer at least two options: newest first and oldest first. Changing the sort order SHALL reorder the displayed backlog immediately without requiring a page reload. The selected sort order SHALL apply for the current session only and SHALL NOT be persisted to local storage.
+
+#### Scenario: Sort control is visible when topics exist
+
+- **WHEN** the user views the topic backlog with one or more topics
+- **THEN** the system displays a sort control labeled for sorting by date
+
+#### Scenario: Sort control is hidden when backlog is empty
+
+- **WHEN** the user views the topic backlog and no topics exist
+- **THEN** the system does not display a sort control
+
+#### Scenario: Sort oldest first
+
+- **WHEN** the user selects oldest-first sort order
+- **THEN** topics with an earlier creation timestamp appear above more recent topics
+
+#### Scenario: Sort newest first
+
+- **WHEN** the user selects newest-first sort order
+- **THEN** topics with a more recent creation timestamp appear above older topics
 
 ### Requirement: Create topic
 

@@ -6,7 +6,7 @@ import { useTopics } from '../../features/topic-backlog/hooks/useTopics';
 import styles from './App.module.css';
 
 function TopicBacklog() {
-  const { topics, deleteTopic } = useTopics();
+  const { topics, deleteTopic, sortOrder, setSortOrder } = useTopics();
 
   return (
     <div className={styles.app}>
@@ -17,7 +17,12 @@ function TopicBacklog() {
         </header>
         <StorageAlerts />
         <TopicForm />
-        <TopicList topics={topics} onDelete={deleteTopic} />
+        <TopicList
+          topics={topics}
+          onDelete={deleteTopic}
+          sortOrder={sortOrder}
+          onSortOrderChange={setSortOrder}
+        />
       </main>
     </div>
   );

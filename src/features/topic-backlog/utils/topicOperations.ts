@@ -1,9 +1,12 @@
 import type { CreateTopicInput, Topic } from '../schemas/topicSchema';
 
-export function sortTopics(topics: Topic[]): Topic[] {
-  return [...topics].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-  );
+export type TopicSortOrder = 'newest' | 'oldest';
+
+export function sortTopics(topics: Topic[], order: TopicSortOrder = 'newest'): Topic[] {
+  return [...topics].sort((a, b) => {
+    const diff = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+    return order === 'newest' ? -diff : diff;
+  });
 }
 
 export function createTopic(input: CreateTopicInput): Topic {

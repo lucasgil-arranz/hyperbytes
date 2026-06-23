@@ -1,13 +1,16 @@
 import type { Topic } from '../../schemas/topicSchema';
+import type { TopicSortOrder } from '../../utils/topicOperations';
 import { TopicCard } from '../TopicCard/TopicCard';
 import styles from './TopicList.module.css';
 
 export interface TopicListProps {
   topics: Topic[];
   onDelete: (id: string) => void;
+  sortOrder: TopicSortOrder;
+  onSortOrderChange: (order: TopicSortOrder) => void;
 }
 
-export function TopicList({ topics, onDelete }: TopicListProps) {
+export function TopicList({ topics, onDelete, sortOrder, onSortOrderChange }: TopicListProps) {
   if (topics.length === 0) {
     return (
       <section className={styles.empty} aria-label="Topic backlog">
@@ -18,12 +21,28 @@ export function TopicList({ topics, onDelete }: TopicListProps) {
   }
 
   return (
-    <ul className={styles.list} aria-label="Topic backlog">
-      {topics.map((topic) => (
-        <li key={topic.id}>
-          <TopicCard topic={topic} onDelete={onDelete} />
-        </li>
-      ))}
-    </ul>
+    <section aria-label="Topic backlog">
+      <div className={styles.toolbar}>
+        <label className={styles.sortLabel} htmlFor="topic-sort">
+          Sort by date
+        </label>
+        <select
+          id="topic-sort"
+          className={styles.sortSelect}
+          value={sortOrder}
+          onChange={(event) => onSortOrderChange(event.target.value as TopicSortOrder)}
+        >
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+        </select>
+      </div>
+      <ul className={styles.list}>
+        {topics.map((topic) => (
+          <li key={topic.id}>
+            <TopicCard topic={topic} onDelete={onDelete} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
