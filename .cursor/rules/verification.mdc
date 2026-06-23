@@ -1,0 +1,43 @@
+---
+description: Run npm run check after edits and fix all errors before finishing
+alwaysApply: true
+---
+
+# Post-Edit Verification
+
+After making code changes, run the project check script and fix every reported issue before considering the task done.
+
+## Required Command
+
+```bash
+npm run check
+```
+
+This runs, in order:
+
+1. **TypeScript** (`tsc --noEmit`) — compiler errors
+2. **ESLint** (`eslint .`) — linter errors
+3. **Prettier** (`prettier --check .`) — formatting drift
+
+## Workflow
+
+1. Complete the requested code changes.
+2. Run `npm run check`.
+3. If it fails, fix all reported TypeScript, ESLint, and Prettier issues.
+4. Re-run `npm run check` until it exits with code 0.
+
+## Fixing Formatting
+
+When Prettier reports issues, apply fixes with:
+
+```bash
+npx prettier --write <changed-files>
+```
+
+Then re-run `npm run check` to confirm.
+
+## When to Skip
+
+Only skip verification when the user explicitly asks for a non-code change (e.g. docs-only review with no edits) or when no project files were modified.
+
+If tests are in scope for the task, also run `npm test` and fix failures.

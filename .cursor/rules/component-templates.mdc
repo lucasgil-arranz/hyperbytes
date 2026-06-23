@@ -1,0 +1,56 @@
+---
+description: Scaffold new React components from templates/ skeletons
+globs: "**/*.tsx"
+alwaysApply: false
+---
+
+# Component Scaffolding
+
+When **creating a new React component** (new file or new component directory), inspect `templates/` first and match the structure of the applicable skeleton.
+
+## Before Writing
+
+1. List files in `templates/` (e.g. `templates/react-component.tsx.tmpl`).
+2. Read the relevant template(s) for the component type you are adding.
+3. Scaffold the component to follow that skeleton — do not invent a different export or file layout unless the user explicitly requests it.
+
+## Standard component skeleton
+
+From `templates/react-component.tsx.tmpl`, new presentation components MUST follow:
+
+```tsx
+import { FunctionComponent } from 'react';
+import styles from './ComponentName.module.css';
+
+export interface ComponentNameProps {
+  // props
+}
+
+export const ComponentName: FunctionComponent<ComponentNameProps> = (props) => {
+  return <div className={styles.root}>{/* content */}</div>;
+};
+```
+
+Structural requirements:
+
+- Named export: `export const ComponentName` typed with `FunctionComponent<ComponentNameProps>`
+- Props: `export interface ComponentNameProps` (even when empty)
+- Colocated CSS Module: `import styles from './ComponentName.module.css'`
+- Component directory layout (see `react-architecture.mdc`):
+
+```
+ComponentName/
+  ComponentName.tsx
+  ComponentName.module.css
+  ComponentName.test.tsx   # when tests are in scope
+```
+
+Replace `__ComponentName__` placeholders from the template with the real PascalCase name.
+
+## When no template fits
+
+If `templates/` has no skeleton for the case (e.g. context provider, hook-only file), read the closest template anyway, then follow existing patterns in the same feature folder. Do not skip inspecting `templates/`.
+
+## Does not apply
+
+Skip templating requirements when only **editing** an existing component without changing its export shape or file structure.

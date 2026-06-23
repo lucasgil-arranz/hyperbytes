@@ -1,0 +1,54 @@
+---
+description: Use design tokens in CSS Modules — no hardcoded colors or sizes
+globs: "**/*.module.css"
+alwaysApply: false
+---
+
+# CSS Module Design Tokens
+
+In `*.module.css` files, do not hardcode colors or sizes. Use CSS custom properties from the global token files:
+
+- **`src/tokens.css`** — primitives: spacing, radius, typography, palette (`--spacing-*`, `--radius-*`, `--font-size-*`, `--neutral-*`, `--primary-*`, etc.)
+- **`src/theme.css`** — semantic tokens: `--background`, `--foreground`, `--card-bg`, `--card-border`, `--text-primary`, `--text-secondary`, `--primary`, `--primary-hover`, `--input-bg`, `--input-border`
+
+These are loaded globally in `main.tsx`; module CSS can reference them with `var(...)`.
+
+## Forbidden in module CSS
+
+Do not use literal:
+
+- **Colors** — hex (`#fff`), `rgb()`, `hsl()`, or named colors (`red`, `white`, …)
+- **Sizes** — `rem`, `em`, or `px` values for spacing, font-size, border-radius, max-width, gap, padding, margin
+
+Exceptions:
+
+- `0` and `100%` / `100vh` where layout requires it
+- `1px` for hairline borders only (e.g. `border: 1px solid var(--card-border)`)
+- Media-query breakpoints (e.g. `@media (min-width: 768px)`)
+- Unitless values (`line-height: 1.5`, `opacity`, `z-index`)
+
+## Required pattern
+
+Prefer semantic tokens from `theme.css`. Fall back to primitives from `tokens.css` when no semantic token exists.
+
+```css
+/* ❌ BAD — hardcoded color and size */
+.card {
+  padding: 16px;
+  border-radius: 8px;
+  color: #dc2626;
+  background: #ffffff;
+}
+
+/* ✅ GOOD — token-backed */
+.card {
+  padding: var(--spacing-4);
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
+  background: var(--card-bg);
+}
+```
+
+## Missing token?
+
+If no variable fits, add it to `src/theme.css` (semantic) or `src/tokens.css` (primitive) first, then reference it in the module. Do not inline one-off values in component CSS.
