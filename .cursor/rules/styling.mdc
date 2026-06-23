@@ -24,12 +24,12 @@ export function Card({ title }: { title: string }) {
 ```css
 /* Card.module.css */
 .card {
-  padding: var(--space-md);
+  padding: var(--spacing-4);
   border-radius: var(--radius-sm);
 }
 ```
 
-Reuse design tokens from `src/tokens.css` and `src/theme.css` via CSS custom properties.
+Reuse design tokens from `src/tokens.css` and `src/theme.css` via CSS custom properties. See `css-tokens.mdc` for module CSS constraints.
 
 ## Responsive, Mobile-First UI
 
@@ -40,13 +40,13 @@ Build responsive interfaces mobile-first by default. Start with base styles for 
 .grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--space-sm);
+  gap: var(--spacing-2);
 }
 
 @media (min-width: 768px) {
   .grid {
     grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-md);
+    gap: var(--spacing-4);
   }
 }
 ```

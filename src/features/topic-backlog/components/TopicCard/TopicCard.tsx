@@ -1,7 +1,7 @@
 import type { Topic } from '../../schemas/topicSchema';
 import styles from './TopicCard.module.css';
 
-interface TopicCardProps {
+export interface TopicCardProps {
   topic: Topic;
   onDelete: (id: string) => void;
 }

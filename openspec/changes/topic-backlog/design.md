@@ -3,9 +3,11 @@
 HyperBytes is a client-side React + TypeScript application (Vite, Vitest) with a minimal shell (`App.tsx` renders a heading only). The project has design tokens (`tokens.css`, `theme.css`) and established conventions:
 
 - **Shared state:** React Context (no external state libraries)
-- **Styling:** CSS Modules (`*.module.css`), mobile-first responsive layout, design tokens via CSS custom properties
+- **Styling:** CSS Modules (`*.module.css`), mobile-first responsive layout, design tokens via CSS custom properties (no hardcoded colors/sizes in modules)
 - **Forms:** React Hook Form with Zod schemas via `@hookform/resolvers/zod`
 - **Structure:** Feature-based organization with colocated component directories (component, styles, tests)
+- **Verification:** Run `npm run check` after code edits
+- **Component scaffolding:** Inspect `templates/` when creating new components; use `export function` with exported props interfaces
 
 This change introduces the first real feature: a topic backlog for developer meeting discussions. All data lives in the browser with no backend. The architecture must accommodate future capabilities (voting, comments, presentations, real-time sync) without over-engineering the initial version.
 
@@ -15,8 +17,10 @@ This change introduces the first real feature: a topic backlog for developer mee
 
 - Provide view, create, and delete operations for discussion topics (title, description, and visible creation timestamp)
 - Persist topics in `localStorage` so data survives refresh and reopen
+- Validate stored data on read; warn users when corrupt data is reset
+- Handle storage quota errors with user-visible feedback
 - Follow approved stack: React Context, React Hook Form, Zod, CSS Modules
-- Organize code under `src/features/topic-backlog/` with separation of concerns (context, hooks, schemas, storage, presentation)
+- Organize code under `src/features/topic-backlog/` with separation of concerns (context, hooks, schemas, storage, utils, presentation)
 - Deliver a responsive, accessible interface for managing a growing list of topics
 
 **Non-Goals:**
@@ -37,7 +41,7 @@ Define schemas in `src/features/topic-backlog/schemas/topicSchema.ts`:
 ```ts
 const createTopicInputSchema = z.object({
   title: z.string().trim().min(1, 'Title is required').max(200),
-  description: z.string().trim().max(2000).default(''),
+  description: z.string().trim().max(2000),
 });
 
 const storedTopicSchema = createTopicInputSchema.extend({
@@ -63,40 +67,56 @@ Store topics under a single key (e.g. `hyperbytes:topics`) as:
 { "version": 1, "topics": [ /* Topic[] */ ] }
 ```
 
-Parse with `storedTopicSchema` (or an array wrapper schema) on read. Invalid or corrupt data resets to an empty list (log warning in dev).
+`loadTopics()` returns `{ topics: Topic[]; hadCorruptData: boolean }`. Invalid or corrupt data resets to an empty list and sets `hadCorruptData: true` (log warning in dev).
 
-**Rationale:** `localStorage` is synchronous, widely supported, and sufficient for a single-user client-side app. A version field allows safe schema evolution later.
+`saveTopics()` validates with Zod before writing. On `QuotaExceededError`, throws `TopicStorageError` with a user-facing message.
+
+**Rationale:** `localStorage` is synchronous, widely supported, and sufficient for a single-user client-side app. Explicit corrupt-data and quota signals let the UI inform users instead of failing silently.
 
 **Alternatives considered:**
 - `IndexedDB` — better for large datasets but unnecessary for a topic list
-- Multiple keys per topic — harder to read/write atomically and migrate
+- Silent reset on corrupt data — hides data loss from users
 
-### 3. State management: React Context + `useTopics` hook
+### 3. Domain utilities: `topicOperations.ts`
 
-`TopicProvider` in `src/features/topic-backlog/context/` owns topic state, syncs with `topicStorage`, and exposes `topics`, `addTopic`, and `deleteTopic` via context. `useTopics()` consumes the context and throws if used outside the provider.
+Pure functions in `src/features/topic-backlog/utils/topicOperations.ts`:
+
+- `sortTopics(topics)` — newest first by `createdAt`
+- `createTopic(input)` — assigns `id` via `crypto.randomUUID()` and `createdAt` via ISO timestamp
+
+**Rationale:** Keeps business logic out of the provider and presentation components; utilities are unit-testable without React.
+
+### 4. State management: React Context + `useTopics` hook
+
+`TopicProvider` owns topic state, syncs with `topicStorage`, and exposes via context:
+
+- `topics`, `addTopic`, `deleteTopic`
+- `storageWarning`, `storageError`, `clearStorageWarning`, `clearStorageError`
+
+`useTopics(): TopicContextValue` consumes the context and throws if used outside the provider. Mutations use a ref to the current topics list to avoid stale closures; failed saves revert in-memory state.
+
+On mount, if `loadTopics().hadCorruptData`, set `storageWarning`. On `TopicStorageError` during save, set `storageError` and skip the mutation.
 
 `App.tsx` wraps the backlog UI in `<TopicProvider>`.
 
-**Rationale:** Project conventions require React Context for shared application state. A colocated provider keeps the feature self-contained; the hook gives presentation components a clean API.
+**Rationale:** Project conventions require React Context for shared application state. Storage alerts belong in context so any view can surface them via `StorageAlerts`.
 
 **Alternatives considered:**
 - Standalone `useState` hook without context — conflicts with project conventions
 - Zustand/Jotai — not approved without explicit request
 
-### 4. Forms: React Hook Form + Zod resolver
+### 5. Forms: React Hook Form + Zod resolver
 
 `TopicForm` uses `useForm` with `zodResolver(createTopicInputSchema)`. Field errors render from `formState.errors`. On valid submit, call `addTopic` from context and reset the form.
 
 **Rationale:** Approved stack for all forms. Schema-first validation keeps rules in one place and aligns with storage validation.
 
-**Alternatives considered:**
-- Manual `useState` per field with ad-hoc validation — violates forms-validation rules
-
-### 5. UI layout: single-page backlog with inline create form
+### 6. UI layout: single-page backlog with inline create form
 
 ```
 ┌─────────────────────────────────────┐
 │  HyperBytes                         │
+│  [Storage warning/error banner]     │
 │  ┌─────────────────────────────┐    │
 │  │ Title input                 │    │
 │  │ Description textarea        │    │
@@ -111,21 +131,23 @@ Parse with `storedTopicSchema` (or an array wrapper schema) on read. Invalid or 
 └─────────────────────────────────────┘
 ```
 
-Mobile-first: single-column layout by default; wider breakpoints can increase padding and max-width. No inline styles.
+Mobile-first: single-column layout by default; wider breakpoints increase padding and max-width via `--layout-content-max`. No inline styles.
 
-**Rationale:** A single view keeps v1 simple while the card list pattern scales to badges (vote count), actions, and expand/collapse later. Each card surfaces `createdAt` so users can see when a topic was added without opening a detail view.
+### 7. Topic list ordering, date display, and delete confirmation
 
-### 6. Topic list ordering and date display
+Topics are sorted **newest first** by `createdAt` via `sortTopics`. `TopicCard` renders the creation timestamp below the title using a semantic `<time dateTime={...}>` element, formatted with `Intl.DateTimeFormat` (locale-aware `dateStyle: 'medium'`, `timeStyle: 'short'`).
 
-Topics are sorted **newest first** by `createdAt` in `TopicProvider`. `TopicCard` renders the creation timestamp below the title using a semantic `<time dateTime={...}>` element, formatted with `Intl.DateTimeFormat` (locale-aware `dateStyle: 'medium'`, `timeStyle: 'short'`). Styled as secondary text via `--text-secondary` and `--font-size-xs`.
+Delete uses `window.confirm` before calling `onDelete`. Styled as secondary text via `--text-secondary` and `--font-size-xs`; delete hover uses `--color-error`.
 
-**Rationale:** `createdAt` was already persisted but hidden; showing it helps users orient topics in a meeting backlog. Newest-first ordering pairs naturally with the visible timestamp. A `<time>` element preserves the ISO value for accessibility and future features.
+**Rationale:** Visible timestamps and fixed sort order orient users in a meeting backlog. Confirmation prevents accidental deletes during live sessions.
 
-**Alternatives considered:**
-- Hide `createdAt` — wastes stored data and leaves sort order opaque to users
-- Fixed locale (e.g. `en-US`) — worse UX for non-US users; `undefined` locale respects browser settings
+### 8. Storage alerts
 
-### 7. Feature and component structure
+`StorageAlerts` reads `storageWarning` / `storageError` from `useTopics()` and renders dismissible `role="alert"` banners. Warning style uses `--banner-warning-*` tokens; error style uses `--banner-error-*` tokens.
+
+**Rationale:** Corrupt-data reset and quota failures are user-visible, dismissible, and non-blocking.
+
+### 9. Feature and component structure
 
 ```
 src/features/topic-backlog/
@@ -133,12 +155,20 @@ src/features/topic-backlog/
     topicSchema.ts
   storage/
     topicStorage.ts
+    topicStorage.test.ts
+  utils/
+    topicOperations.ts
+    topicOperations.test.ts
   context/
     TopicContext.tsx
     TopicProvider.tsx
+    TopicProvider.test.tsx
   hooks/
     useTopics.ts
   components/
+    StorageAlerts/
+      StorageAlerts.tsx
+      StorageAlerts.module.css
     TopicForm/
       TopicForm.tsx
       TopicForm.module.css
@@ -158,15 +188,19 @@ src/components/app/
   App.test.tsx
 ```
 
-Presentation components receive data and callbacks via props or `useTopics`; they do not read `localStorage` directly.
+Presentation components receive data and callbacks via props or `useTopics`; they do not read `localStorage` directly. New components use `export function` with exported props interfaces (project norm); inspect `templates/react-component.tsx.tmpl` for directory layout.
 
-### 8. Styling: CSS Modules, mobile-first, design tokens
+### 10. Styling: CSS Modules, mobile-first, design tokens
 
-Each component gets a colocated `*.module.css`. Use tokens from `tokens.css` and `theme.css` (`--spacing-*`, `--radius-*`, `--card-*`, `--input-*`, `--primary`, `--text-*`). Base styles target small screens; `@media (min-width: 768px)` adjusts layout (e.g. wider content area, increased spacing).
+Each component gets a colocated `*.module.css`. Module CSS MUST reference tokens — no hardcoded colors or sizes.
 
-**Rationale:** Matches styling rules — no Tailwind, inline styles, or utility frameworks.
+**Primitives** (`tokens.css`): `--spacing-*`, `--radius-*`, `--font-size-*`, `--layout-content-max`, `--size-textarea-min`, `--danger-600`, `--color-white`
 
-### 9. ID generation: `crypto.randomUUID()`
+**Semantic** (`theme.css`): `--card-*`, `--input-*`, `--primary`, `--text-*`, `--text-on-primary`, `--color-error`, `--banner-warning-*`, `--banner-error-*`
+
+Base styles target small screens; `@media (min-width: 768px)` adjusts layout.
+
+### 11. ID generation: `crypto.randomUUID()`
 
 **Rationale:** Built-in, collision-resistant, no dependency. Fallback to timestamp-based ID only if needed for test environments lacking `crypto.randomUUID`.
 
@@ -174,11 +208,11 @@ Each component gets a colocated `*.module.css`. Use tokens from `tokens.css` and
 
 | Risk | Mitigation |
 |------|------------|
-| `localStorage` quota exceeded (unlikely for text topics) | Enforce max field lengths via Zod; surface a user-visible error on `QuotaExceededError` |
-| Corrupt stored JSON breaks the app | Try/catch on parse; validate with Zod; fall back to empty array |
+| `localStorage` quota exceeded | Enforce max field lengths via Zod; catch `QuotaExceededError`; show `storageError` banner; revert in-memory state |
+| Corrupt stored JSON | Try/catch on parse; validate with Zod; fall back to empty list; show `storageWarning` banner |
 | No edit flow — users must delete and recreate | Acceptable for v1; context API leaves room for `updateTopic` |
 | Data not shared across browsers/devices | By design for v1; document as client-only persistence |
-| New dependencies (RHF, Zod) | Approved stack per project conventions; justified by form/validation requirements |
+| `window.confirm` for delete is basic UX | Acceptable for v1; replaceable with modal component later |
 
 ## Migration Plan
 
@@ -190,3 +224,4 @@ None blocking v1. Future decisions (deferred):
 
 - Manual reordering of topics (sort is fixed to `createdAt` descending for now)
 - Whether to add topic editing in the next iteration before voting
+- Replace `window.confirm` with an in-app confirmation dialog

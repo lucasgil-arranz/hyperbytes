@@ -1,48 +1,88 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { CreateTopicInput, Topic } from '../schemas/topicSchema';
-import { loadTopics, saveTopics } from '../storage/topicStorage';
+import { loadTopics, saveTopics, TopicStorageError } from '../storage/topicStorage';
+import { createTopic, sortTopics } from '../utils/topicOperations';
 import { TopicContext } from './TopicContext';
 
-function sortTopics(topics: Topic[]): Topic[] {
-  return [...topics].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-  );
+const CORRUPT_DATA_WARNING =
+  'Saved topics could not be loaded and were reset. Your previous backlog may have been corrupted.';
+
+export interface TopicProviderProps {
+  children: ReactNode;
 }
 
-function createTopic(input: CreateTopicInput): Topic {
-  return {
-    id: crypto.randomUUID(),
-    title: input.title,
-    description: input.description,
-    createdAt: new Date().toISOString(),
-  };
-}
-
-export function TopicProvider({ children }: { children: ReactNode }) {
+export function TopicProvider({ children }: TopicProviderProps) {
   const [topics, setTopics] = useState<Topic[]>([]);
+  const [storageWarning, setStorageWarning] = useState<string | null>(null);
+  const [storageError, setStorageError] = useState<string | null>(null);
+  const topicsRef = useRef<Topic[]>([]);
 
   useEffect(() => {
-    setTopics(sortTopics(loadTopics()));
+    const { topics: loadedTopics, hadCorruptData } = loadTopics();
+    const sorted = sortTopics(loadedTopics);
+    topicsRef.current = sorted;
+    setTopics(sorted);
+
+    if (hadCorruptData) {
+      setStorageWarning(CORRUPT_DATA_WARNING);
+    }
   }, []);
 
-  const addTopic = useCallback((input: CreateTopicInput) => {
-    setTopics((prev) => {
-      const next = sortTopics([...prev, createTopic(input)]);
+  const persistTopics = useCallback((next: Topic[]): boolean => {
+    try {
       saveTopics(next);
-      return next;
-    });
+      setStorageError(null);
+      return true;
+    } catch (error) {
+      if (error instanceof TopicStorageError) {
+        setStorageError(error.message);
+      }
+      return false;
+    }
   }, []);
 
-  const deleteTopic = useCallback((id: string) => {
-    setTopics((prev) => {
-      const next = sortTopics(prev.filter((topic) => topic.id !== id));
-      saveTopics(next);
-      return next;
-    });
+  const addTopic = useCallback(
+    (input: CreateTopicInput) => {
+      const next = sortTopics([...topicsRef.current, createTopic(input)]);
+      if (persistTopics(next)) {
+        topicsRef.current = next;
+        setTopics(next);
+      }
+    },
+    [persistTopics]
+  );
+
+  const deleteTopic = useCallback(
+    (id: string) => {
+      const next = sortTopics(topicsRef.current.filter((topic) => topic.id !== id));
+      if (persistTopics(next)) {
+        topicsRef.current = next;
+        setTopics(next);
+      }
+    },
+    [persistTopics]
+  );
+
+  const clearStorageWarning = useCallback(() => {
+    setStorageWarning(null);
+  }, []);
+
+  const clearStorageError = useCallback(() => {
+    setStorageError(null);
   }, []);
 
   return (
-    <TopicContext.Provider value={{ topics, addTopic, deleteTopic }}>
+    <TopicContext.Provider
+      value={{
+        topics,
+        addTopic,
+        deleteTopic,
+        storageWarning,
+        storageError,
+        clearStorageWarning,
+        clearStorageError,
+      }}
+    >
       {children}
     </TopicContext.Provider>
   );

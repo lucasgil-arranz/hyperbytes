@@ -9,7 +9,7 @@ alwaysApply: false
 In `*.module.css` files, do not hardcode colors or sizes. Use CSS custom properties from the global token files:
 
 - **`src/tokens.css`** — primitives: spacing, radius, typography, palette (`--spacing-*`, `--radius-*`, `--font-size-*`, `--neutral-*`, `--primary-*`, etc.)
-- **`src/theme.css`** — semantic tokens: `--background`, `--foreground`, `--card-bg`, `--card-border`, `--text-primary`, `--text-secondary`, `--primary`, `--primary-hover`, `--input-bg`, `--input-border`
+- **`src/theme.css`** — semantic tokens: `--background`, `--foreground`, `--card-bg`, `--card-border`, `--text-primary`, `--text-secondary`, `--text-on-primary`, `--primary`, `--primary-hover`, `--input-bg`, `--input-border`, `--color-error`, `--banner-warning-*`, `--banner-error-*`
 
 These are loaded globally in `main.tsx`; module CSS can reference them with `var(...)`.
 

@@ -45,12 +45,17 @@ The system SHALL allow the user to create a new discussion topic via a form with
 
 ### Requirement: Delete topic
 
-The system SHALL allow the user to delete any topic from the backlog. Upon deletion, the topic SHALL be removed from the list and from local persistence immediately.
+The system SHALL allow the user to delete any topic from the backlog. Deletion MUST require explicit user confirmation. Upon deletion, the topic SHALL be removed from the list and from local persistence immediately.
 
 #### Scenario: Delete a topic
 
 - **WHEN** the user confirms deletion of a topic
 - **THEN** that topic is removed from the displayed backlog and is no longer present after a page refresh
+
+#### Scenario: Cancel deletion
+
+- **WHEN** the user declines deletion of a topic
+- **THEN** the topic remains in the backlog and in local persistence
 
 ### Requirement: Local persistence
 
@@ -69,4 +74,18 @@ The system SHALL persist all topics in browser local storage so that topic data 
 #### Scenario: Corrupt stored data
 
 - **WHEN** the application loads and stored topic data is missing or invalid
-- **THEN** the system displays an empty backlog without crashing
+- **THEN** the system displays an empty backlog without crashing and shows a dismissible warning that saved topics could not be loaded
+
+### Requirement: Storage error handling
+
+The system SHALL handle storage failures gracefully and inform the user when an operation cannot be persisted.
+
+#### Scenario: Storage quota exceeded
+
+- **WHEN** the user attempts to create or delete a topic and the browser storage quota is exceeded
+- **THEN** the system does not apply the change to local persistence and displays a dismissible error message explaining that storage is full
+
+#### Scenario: Dismiss storage alert
+
+- **WHEN** the user dismisses a storage warning or error banner
+- **THEN** that banner is hidden until a new storage event occurs

@@ -49,8 +49,8 @@
 }
 
 .delete:hover {
-  color: #dc2626;
-  border-color: #dc2626;
+  color: var(--color-error);
+  border-color: var(--color-error);
 }
 
 .description {

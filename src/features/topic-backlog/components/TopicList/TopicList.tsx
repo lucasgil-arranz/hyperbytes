@@ -2,7 +2,7 @@ import type { Topic } from '../../schemas/topicSchema';
 import { TopicCard } from '../TopicCard/TopicCard';
 import styles from './TopicList.module.css';
 
-interface TopicListProps {
+export interface TopicListProps {
   topics: Topic[];
   onDelete: (id: string) => void;
 }

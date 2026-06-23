@@ -1,7 +1,8 @@
 import { useContext } from 'react';
+import type { TopicContextValue } from '../context/TopicContext';
 import { TopicContext } from '../context/TopicContext';
 
-export function useTopics() {
+export function useTopics(): TopicContextValue {
   const context = useContext(TopicContext);
 
   if (!context) {

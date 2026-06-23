@@ -1,18 +1,28 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Topic } from '../../schemas/topicSchema';
 import { TopicList } from './TopicList';
 
-const topics: Topic[] = [
-  {
-    id: '550e8400-e29b-41d4-a716-446655440000',
-    title: 'Improve CI pipeline',
-    description: 'Review flaky tests',
-    createdAt: '2026-06-23T10:00:00.000Z',
-  },
-];
+const olderTopic: Topic = {
+  id: '550e8400-e29b-41d4-a716-446655440001',
+  title: 'Older topic',
+  description: 'First',
+  createdAt: '2026-06-23T08:00:00.000Z',
+};
+
+const newerTopic: Topic = {
+  id: '550e8400-e29b-41d4-a716-446655440002',
+  title: 'Newer topic',
+  description: 'Second',
+  createdAt: '2026-06-23T12:00:00.000Z',
+};
 
 describe('TopicList', () => {
+  beforeEach(() => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+  });
+
   it('renders an empty state when there are no topics', () => {
     render(<TopicList topics={[]} onDelete={vi.fn()} />);
 
@@ -22,11 +32,21 @@ describe('TopicList', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders topics', () => {
-    render(<TopicList topics={topics} onDelete={vi.fn()} />);
+  it('renders topics with creation timestamps', () => {
+    render(<TopicList topics={[newerTopic]} onDelete={vi.fn()} />);
 
-    expect(screen.getByText('Improve CI pipeline')).toBeInTheDocument();
-    expect(screen.getByText('Review flaky tests')).toBeInTheDocument();
-    expect(screen.getByRole('time')).toHaveAttribute('datetime', topics[0].createdAt);
+    expect(screen.getByText('Newer topic')).toBeInTheDocument();
+    expect(screen.getByText('Second')).toBeInTheDocument();
+    expect(screen.getByRole('time')).toHaveAttribute('datetime', newerTopic.createdAt);
+  });
+
+  it('forwards delete when a topic card is confirmed', async () => {
+    const user = userEvent.setup();
+    const onDelete = vi.fn();
+
+    render(<TopicList topics={[olderTopic, newerTopic]} onDelete={onDelete} />);
+    await user.click(screen.getAllByRole('button', { name: 'Delete' })[0]);
+
+    expect(onDelete).toHaveBeenCalledWith(olderTopic.id);
   });
 });

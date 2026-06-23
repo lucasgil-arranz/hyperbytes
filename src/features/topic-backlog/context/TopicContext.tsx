@@ -5,6 +5,10 @@ export interface TopicContextValue {
   topics: Topic[];
   addTopic: (input: CreateTopicInput) => void;
   deleteTopic: (id: string) => void;
+  storageWarning: string | null;
+  storageError: string | null;
+  clearStorageWarning: () => void;
+  clearStorageError: () => void;
 }
 
 export const TopicContext = createContext<TopicContextValue | null>(null);

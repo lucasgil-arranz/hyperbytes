@@ -1,14 +1,22 @@
 :root {
   --background: var(--neutral-50);
   --foreground: var(--neutral-900);
-  --card-bg: #ffffff;
+  --card-bg: var(--color-white);
   --card-border: var(--neutral-200);
   --text-primary: var(--neutral-900);
   --text-secondary: var(--neutral-500);
+  --text-on-primary: var(--color-white);
   --primary: var(--primary-600);
   --primary-hover: var(--primary-700);
-  --input-bg: #ffffff;
+  --input-bg: var(--color-white);
   --input-border: var(--neutral-300);
+  --color-error: var(--danger-600);
+  --banner-warning-bg: var(--primary-50);
+  --banner-warning-border: var(--primary-200);
+  --banner-warning-text: var(--neutral-800);
+  --banner-error-bg: #fef2f2;
+  --banner-error-border: #fecaca;
+  --banner-error-text: var(--danger-600);
 }
 
 [data-theme='dark'] {
@@ -18,8 +26,16 @@
   --card-border: var(--neutral-800);
   --text-primary: var(--neutral-50);
   --text-secondary: var(--neutral-400);
+  --text-on-primary: var(--color-white);
   --primary: var(--primary-500);
   --primary-hover: var(--primary-600);
   --input-bg: var(--neutral-800);
   --input-border: var(--neutral-700);
+  --color-error: var(--danger-600);
+  --banner-warning-bg: var(--neutral-900);
+  --banner-warning-border: var(--neutral-700);
+  --banner-warning-text: var(--neutral-100);
+  --banner-error-bg: var(--neutral-900);
+  --banner-error-border: var(--danger-600);
+  --banner-error-text: #fca5a5;
 }

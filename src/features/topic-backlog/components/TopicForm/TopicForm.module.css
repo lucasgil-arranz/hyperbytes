@@ -37,20 +37,20 @@
 }
 
 .textarea {
-  min-height: 6rem;
+  min-height: var(--size-textarea-min);
   resize: vertical;
 }
 
 .error {
   font-size: var(--font-size-sm);
-  color: #dc2626;
+  color: var(--color-error);
 }
 
 .submit {
   align-self: flex-start;
   padding: var(--spacing-3) var(--spacing-6);
   background: var(--primary);
-  color: #ffffff;
+  color: var(--text-on-primary);
   border: none;
   border-radius: var(--radius-md);
   font-weight: 600;

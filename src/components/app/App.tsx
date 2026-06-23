@@ -1,4 +1,5 @@
 import { TopicForm } from '../../features/topic-backlog/components/TopicForm/TopicForm';
+import { StorageAlerts } from '../../features/topic-backlog/components/StorageAlerts/StorageAlerts';
 import { TopicList } from '../../features/topic-backlog/components/TopicList/TopicList';
 import { TopicProvider } from '../../features/topic-backlog/context/TopicProvider';
 import { useTopics } from '../../features/topic-backlog/hooks/useTopics';
@@ -14,6 +15,7 @@ function TopicBacklog() {
           <h1 className={styles.title}>HyperBytes</h1>
           <p className={styles.subtitle}>Collect and manage discussion topics for your meetings.</p>
         </header>
+        <StorageAlerts />
         <TopicForm />
         <TopicList topics={topics} onDelete={deleteTopic} />
       </main>

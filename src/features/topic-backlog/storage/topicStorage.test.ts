@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 import type { Topic } from '../schemas/topicSchema';
-import { clearTopics, loadTopics, saveTopics } from './topicStorage';
+import { clearTopics, loadTopics, saveTopics, TopicStorageError } from './topicStorage';
 
 const sampleTopic: Topic = {
   id: '550e8400-e29b-41d4-a716-446655440000',
@@ -15,26 +15,26 @@ describe('topicStorage', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
 
-  it('returns an empty list when storage is empty', () => {
-    expect(loadTopics()).toEqual([]);
+  it('returns an empty result when storage is empty', () => {
+    expect(loadTopics()).toEqual({ topics: [], hadCorruptData: false });
   });
 
   it('saves and loads topics', () => {
     saveTopics([sampleTopic]);
-    expect(loadTopics()).toEqual([sampleTopic]);
+    expect(loadTopics()).toEqual({ topics: [sampleTopic], hadCorruptData: false });
   });
 
-  it('returns an empty list for corrupt JSON', () => {
+  it('flags corrupt JSON', () => {
     localStorage.setItem('hyperbytes:topics', '{not-json');
-    expect(loadTopics()).toEqual([]);
+    expect(loadTopics()).toEqual({ topics: [], hadCorruptData: true });
   });
 
-  it('returns an empty list for invalid schema data', () => {
+  it('flags invalid schema data', () => {
     localStorage.setItem(
       'hyperbytes:topics',
       JSON.stringify({ version: 1, topics: [{ id: 'bad', title: '' }] })
     );
-    expect(loadTopics()).toEqual([]);
+    expect(loadTopics()).toEqual({ topics: [], hadCorruptData: true });
   });
 
   it('rejects saving invalid topics', () => {
@@ -48,5 +48,13 @@ describe('topicStorage', () => {
         },
       ])
     ).toThrow();
+  });
+
+  it('throws TopicStorageError when quota is exceeded', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Quota exceeded', 'QuotaExceededError');
+    });
+
+    expect(() => saveTopics([sampleTopic])).toThrow(TopicStorageError);
   });
 });
