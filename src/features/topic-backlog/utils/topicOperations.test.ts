@@ -21,6 +21,10 @@ describe('topicOperations', () => {
     expect(sortTopics([olderTopic, newerTopic])).toEqual([newerTopic, olderTopic]);
   });
 
+  it('sorts topics oldest first by createdAt', () => {
+    expect(sortTopics([olderTopic, newerTopic], 'oldest')).toEqual([olderTopic, newerTopic]);
+  });
+
   it('creates a topic with id and createdAt', () => {
     const topic = createTopic({ title: 'Test', description: 'Details' });
 

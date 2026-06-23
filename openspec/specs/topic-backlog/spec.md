@@ -2,18 +2,20 @@
 
 ## Purpose
 
-Manage a client-side backlog of developer meeting discussion topics. Users can view, create, and delete topics (title, description, creation timestamp) with data persisted in browser local storage, validation on read, and user-facing alerts for storage failures.
+Manage a client-side backlog of developer meeting discussion topics. Users can view, create, and delete topics (title, description, creation timestamp), filter the backlog by text, sort the backlog by creation date, with data persisted in browser local storage, validation on read, and user-facing alerts for storage failures.
+
 ## Requirements
+
 ### Requirement: View topic backlog
 
-The system SHALL display stored discussion topics in a list view. When no text filter is active, every stored topic SHALL be shown. When a text filter is active, only topics matching the filter SHALL be shown (per the topic-filter capability). Each visible topic SHALL show its title, description, and creation timestamp. Visible topics SHALL be ordered newest first by creation time. When no topics exist at all, the system SHALL display an empty-state message prompting the user to create a topic. When topics exist but none match the active filter, the system SHALL display a distinct empty-state message indicating no topics match the filter. The layout SHALL be responsive and usable on mobile viewports.
+The system SHALL display stored discussion topics in a list view. When no text filter is active, every stored topic SHALL be shown. When a text filter is active, only topics matching the filter SHALL be shown (per the topic-filter capability). Each visible topic SHALL show its title, description, and creation timestamp. Visible topics SHALL default to newest-first order by creation time. When no topics exist at all, the system SHALL display an empty-state message prompting the user to create a topic. When topics exist but none match the active filter, the system SHALL display a distinct empty-state message indicating no topics match the filter. The layout SHALL be responsive and usable on mobile viewports.
 
 #### Scenario: Topics exist
 
 - **WHEN** the user opens the application and one or more topics are stored locally with no active filter
 - **THEN** the system displays every topic with its title, description, and formatted creation timestamp
 
-#### Scenario: Topics are ordered by creation time
+#### Scenario: Topics default to newest first
 
 - **WHEN** the user views the topic backlog with multiple visible topics
 - **THEN** topics with a more recent creation timestamp appear above older topics
@@ -27,6 +29,30 @@ The system SHALL display stored discussion topics in a list view. When no text f
 
 - **WHEN** the user applies a filter and at least one topic is stored but none match the filter text
 - **THEN** the system displays a message indicating no topics match the filter rather than the global empty-state message
+
+### Requirement: Sort topic backlog by date
+
+The system SHALL allow the user to sort the topic backlog by creation date. A sort control SHALL be available when one or more topics are displayed. The sort control SHALL offer at least two options: newest first and oldest first. Changing the sort order SHALL reorder the displayed backlog immediately without requiring a page reload. The selected sort order SHALL apply for the current session only and SHALL NOT be persisted to local storage.
+
+#### Scenario: Sort control is visible when topics exist
+
+- **WHEN** the user views the topic backlog with one or more topics
+- **THEN** the system displays a sort control labeled for sorting by date
+
+#### Scenario: Sort control is hidden when backlog is empty
+
+- **WHEN** the user views the topic backlog and no topics exist
+- **THEN** the system does not display a sort control
+
+#### Scenario: Sort oldest first
+
+- **WHEN** the user selects oldest-first sort order
+- **THEN** topics with an earlier creation timestamp appear above more recent topics
+
+#### Scenario: Sort newest first
+
+- **WHEN** the user selects newest-first sort order
+- **THEN** topics with a more recent creation timestamp appear above older topics
 
 ### Requirement: Create topic
 
@@ -98,4 +124,3 @@ The system SHALL handle storage failures gracefully and inform the user when an 
 
 - **WHEN** the user dismisses a storage warning or error banner
 - **THEN** that banner is hidden until a new storage event occurs
-

@@ -22,8 +22,16 @@ const newerTopic: Topic = {
 };
 
 function TopicBacklogView() {
-  const { topics, deleteTopic } = useTopics();
-  return <TopicList topics={topics} totalTopicCount={topics.length} onDelete={deleteTopic} />;
+  const { topics, deleteTopic, sortOrder, setSortOrder } = useTopics();
+  return (
+    <TopicList
+      topics={topics}
+      totalTopicCount={topics.length}
+      onDelete={deleteTopic}
+      sortOrder={sortOrder}
+      onSortOrderChange={setSortOrder}
+    />
+  );
 }
 
 describe('TopicProvider', () => {
@@ -71,5 +79,25 @@ describe('TopicProvider', () => {
       expect(loadTopics().topics).toHaveLength(1);
     });
     expect(loadTopics().topics[0].title).toBe('Newer topic');
+  });
+
+  it('reorders topics when sort order changes to oldest first', async () => {
+    saveTopics([olderTopic, newerTopic]);
+    const user = userEvent.setup();
+
+    render(
+      <TopicProvider>
+        <TopicBacklogView />
+      </TopicProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Newer topic')).toBeInTheDocument();
+    });
+
+    await user.selectOptions(screen.getByLabelText('Sort by date'), 'oldest');
+
+    const titles = screen.getAllByRole('heading', { level: 2 }).map((node) => node.textContent);
+    expect(titles).toEqual(['Older topic', 'Newer topic']);
   });
 });
